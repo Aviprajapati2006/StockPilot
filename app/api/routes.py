@@ -3,6 +3,12 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.services.analytics import (
+    compute_abc_xyz_classification,
+    compute_reorder_recommendations,
+    compute_supplier_sla_metrics,
+)
+
 from app.core.database import get_db
 from app.models.inventory import (
     MovementType,
@@ -240,3 +246,18 @@ def get_low_stock_alerts(db: Session = Depends(get_db)):
         )
         for ws, wh, prod in rows
     ]
+
+# --- 7. Supply-Chain Analytics Endpoints ---
+@router.get("/analytics/abc-xyz", tags=["Supply-Chain Analytics"])
+def get_abc_xyz_analysis(db: Session = Depends(get_db)):
+    return compute_abc_xyz_classification(db)
+
+
+@router.get("/analytics/supplier-sla", tags=["Supply-Chain Analytics"])
+def get_supplier_sla_analysis(db: Session = Depends(get_db)):
+    return compute_supplier_sla_metrics(db)
+
+
+@router.get("/analytics/reorder-recommendations", tags=["Supply-Chain Analytics"])
+def get_reorder_recommendations(db: Session = Depends(get_db)):
+    return compute_reorder_recommendations(db)

@@ -1,11 +1,12 @@
 from fastapi import Depends, FastAPI
-from fastapi.responses import RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from app.api.routes import router as inventory_router
 from app.core.config import get_settings
 from app.core.database import Base, engine, get_db
 from app.models import inventory  # noqa: F401
+from app.services.dashboard import render_executive_dashboard
 
 settings = get_settings()
 Base.metadata.create_all(bind=engine)
@@ -21,7 +22,12 @@ app.include_router(inventory_router, prefix="/api/v1")
 
 @app.get("/", include_in_schema=False)
 def root():
-    return RedirectResponse(url="/docs")
+    return RedirectResponse(url="/dashboard")
+
+
+@app.get("/dashboard", response_class=HTMLResponse, tags=["Dashboard"])
+def executive_dashboard(db: Session = Depends(get_db)):
+    return render_executive_dashboard(db)
 
 
 @app.get("/health", tags=["System"])
